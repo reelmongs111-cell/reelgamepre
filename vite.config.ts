@@ -14,7 +14,7 @@ function resolveBuildCanonicalOrigin(): string {
     process.env.SITE_URL ||
     process.env.PUBLIC_SITE_URL ||
     process.env.CANONICAL_URL ||
-    'https://xoreel.net';
+    'https://reelmongs.top';
   return candidate.replace(/\/+$/, '');
 }
 

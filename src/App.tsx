@@ -30,8 +30,8 @@ const SECTION_IDS = [
 
 function resolveClientCanonicalOrigin(): string {
   const host = window.location.hostname.toLowerCase();
-  if (host.startsWith('ais-pre-')) {
-    return 'https://xoreel.net';
+  if (host.startsWith('ais-pre-') || host === 'www.reelmongs.top') {
+    return 'https://reelmongs.top';
   }
   return window.location.origin;
 }

@@ -23,7 +23,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === 'production';
-const DEFAULT_CANONICAL_ORIGIN = 'https://xoreel.net';
+const DEFAULT_CANONICAL_ORIGIN = 'https://reelmongs.top';
 const VALID_HOST_REGEX = /^[a-zA-Z0-9.-]+(:\d{1,5})?$/;
 
 function escapeHtml(input: string): string {
@@ -85,8 +85,8 @@ function getBaseOrigin(req: express.Request): string {
     }
     if (
       hostnameOnly.startsWith('ais-pre-') ||
-      hostnameOnly === 'xoreel.net' ||
-      hostnameOnly === 'www.xoreel.net'
+      hostnameOnly === 'reelmongs.top' ||
+      hostnameOnly === 'www.reelmongs.top'
     ) {
       return DEFAULT_CANONICAL_ORIGIN;
     }

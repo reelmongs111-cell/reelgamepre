@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ais-pre-bm54mgwt6awhwhxdym77vu-1003992167908.asia-southeast1.run.app/sitemap.xml
+User-agent: Yeti
+Allow: /
+
+Sitemap: https://reelmongs.top/sitemap.xml
