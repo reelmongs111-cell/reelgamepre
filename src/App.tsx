@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useState} from 'react';
 import {GAMES_DATA} from './data/reelArchiveData.ts';
-import {buildRouteSeo} from './utils/seo.ts';
+import {buildRouteSeo, isKnownRoute} from './utils/seo.ts';
 import {Header} from './components/Header.tsx';
 import {SearchModal} from './components/SearchModal.tsx';
 import {HeroSection} from './components/HeroSection.tsx';
@@ -13,6 +13,7 @@ import {LegalSafetySection} from './components/LegalSafetySection.tsx';
 import {FaqSection} from './components/FaqSection.tsx';
 import {GameDetailPage} from './components/GameDetailPage.tsx';
 import {InfoPage} from './components/InfoPage.tsx';
+import {NotFoundPage} from './components/NotFoundPage.tsx';
 import {Footer} from './components/Footer.tsx';
 import {BackToTopButton} from './components/BackToTopButton.tsx';
 
@@ -27,8 +28,17 @@ const SECTION_IDS = [
   'faq',
 ];
 
+function resolveClientCanonicalOrigin(): string {
+  const host = window.location.hostname.toLowerCase();
+  if (host.startsWith('ais-pre-')) {
+    return 'https://xoreel.net';
+  }
+  return window.location.origin;
+}
+
 function syncClientSeo(pathname: string) {
-  const seo = buildRouteSeo(pathname, window.location.origin);
+  const origin = resolveClientCanonicalOrigin();
+  const seo = buildRouteSeo(pathname, origin);
   document.title = seo.title;
 
   const setMeta = (selector: string, content: string) => {
@@ -37,12 +47,14 @@ function syncClientSeo(pathname: string) {
   };
 
   setMeta('meta[name="description"]', seo.description);
+  setMeta('meta[name="robots"]', seo.robots);
+  setMeta('meta[property="og:type"]', seo.ogType);
   setMeta('meta[property="og:title"]', seo.title);
   setMeta('meta[property="og:description"]', seo.description);
   setMeta('meta[name="twitter:title"]', seo.title);
   setMeta('meta[name="twitter:description"]', seo.description);
 
-  const canonicalUrl = `${window.location.origin}${
+  const canonicalUrl = `${origin}${
     seo.canonicalPath === '/' ? '/' : seo.canonicalPath
   }`;
   let canonicalEl = document.querySelector('link[rel="canonical"]');
@@ -166,6 +178,7 @@ export default function App() {
 
   const isInfoPage =
     cleanPath === '/about' || cleanPath === '/privacy' || cleanPath === '/terms';
+  const known = isKnownRoute(cleanPath);
 
   return (
     <div className="min-h-screen bg-[#080B09] text-[#F3F0E7] flex flex-col">
@@ -184,6 +197,8 @@ export default function App() {
             path={cleanPath as '/about' | '/privacy' | '/terms'}
             onNavigate={handleNavigate}
           />
+        ) : !known ? (
+          <NotFoundPage pathname={cleanPath} onNavigate={handleNavigate} />
         ) : (
           <>
             <HeroSection onNavigate={handleNavigate} />

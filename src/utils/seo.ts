@@ -6,11 +6,17 @@ import {
   type GameEntry,
 } from '../data/reelArchiveData.ts';
 
+export const HOME_META_TITLE = '릴게임 아카이브: 8종·역사·규제';
+export const HOME_META_DESCRIPTION =
+  '릴게임의 기원부터 바다이야기·오션파라다이스·야마토·황금성 등 대표작 8종의 심볼 도감, 슬롯머신 비교 및 게임산업법 규제까지 정리한 한국 릴게임 전문 아카이브 REEL ARCHIVE입니다.';
+
 export interface RouteSeoMetadata {
   title: string;
   description: string;
   canonicalPath: string;
   ogType: 'website' | 'article';
+  robots: string;
+  isNotFound?: boolean;
   image: string;
   imageAlt: string;
   keywords: string[];
@@ -49,6 +55,17 @@ export function getInfoPageMeta(path: string): {
   }
 }
 
+export function isKnownRoute(pathname: string): boolean {
+  const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+  if (cleanPath === '/') return true;
+  if (getInfoPageMeta(cleanPath)) return true;
+  if (cleanPath.startsWith('/games/')) {
+    const slug = cleanPath.replace('/games/', '');
+    return GAMES_DATA.some((g) => g.slug === slug);
+  }
+  return false;
+}
+
 export function buildRouteSeo(pathname: string, origin: string): RouteSeoMetadata {
   const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
   const baseUrl = origin.replace(/\/+$/, '');
@@ -57,17 +74,18 @@ export function buildRouteSeo(pathname: string, origin: string): RouteSeoMetadat
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: EDITORIAL_META.brand,
-    alternateName: '릴 아카이브 매거진',
-    url: baseUrl,
+    alternateName: '릴게임 아카이브',
+    url: `${baseUrl}/`,
     description:
-      '한국 릴게임의 역사와 대표 게임 8종, 심볼 아카이브, 슬롯머신 비교 및 게임산업법 정보를 제공하는 전문 백과 매거진',
+      '한국 릴게임의 역사와 대표 게임 8종, 심볼 아카이브, 슬롯머신 비교 및 게임산업법 정보를 제공하는 전문 아카이브 매거진',
   };
 
   const websiteNode = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: EDITORIAL_META.brand,
-    url: baseUrl,
+    alternateName: '릴게임 아카이브',
+    url: `${baseUrl}/`,
     inLanguage: 'ko-KR',
     potentialAction: {
       '@type': 'SearchAction',
@@ -75,6 +93,90 @@ export function buildRouteSeo(pathname: string, origin: string): RouteSeoMetadat
       'query-input': 'required name=search_term_string',
     },
   };
+
+  const siteNavNode = {
+    '@context': 'https://schema.org',
+    '@type': 'SiteNavigationElement',
+    name: [
+      'HOME',
+      '릴게임 백과',
+      '게임의 역사',
+      '게임 종류',
+      '슬롯머신 비교',
+      '법률 및 규제',
+      'FAQ',
+      '사이트 소개',
+    ],
+    url: [
+      `${baseUrl}/`,
+      `${baseUrl}/#encyclopedia`,
+      `${baseUrl}/#history`,
+      `${baseUrl}/#archive`,
+      `${baseUrl}/#comparison`,
+      `${baseUrl}/#legal`,
+      `${baseUrl}/#faq`,
+      `${baseUrl}/about`,
+    ],
+  };
+
+  if (cleanPath === '/') {
+    const homeUrl = `${baseUrl}/`;
+    return {
+      title: HOME_META_TITLE,
+      description: HOME_META_DESCRIPTION,
+      canonicalPath: '/',
+      ogType: 'website',
+      robots: 'index, follow',
+      image: HERO_MEDIA.image,
+      imageAlt: HERO_MEDIA.alt,
+      keywords: [
+        '릴게임',
+        '릴게임 아카이브',
+        '릴게임 종류',
+        '릴게임 뜻',
+        '한국 릴게임',
+        '릴게임 역사',
+        '릴게임 규제',
+        '바다이야기',
+        '오션파라다이스',
+        '야마토',
+        '황금성',
+      ],
+      jsonLd: [
+        organizationNode,
+        websiteNode,
+        siteNavNode,
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: HOME_META_TITLE,
+          description: HOME_META_DESCRIPTION,
+          url: homeUrl,
+          inLanguage: 'ko-KR',
+          datePublished: EDITORIAL_META.publishedDate,
+          dateModified: EDITORIAL_META.updatedDate,
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'ImageObject',
+          url: `${baseUrl}${HERO_MEDIA.image}`,
+          caption: HERO_MEDIA.caption,
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: GLOBAL_FAQS.map((faq) => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: faq.answer,
+            },
+          })),
+        },
+      ],
+    };
+  }
 
   if (cleanPath.startsWith('/games/')) {
     const slug = cleanPath.replace('/games/', '');
@@ -97,7 +199,7 @@ export function buildRouteSeo(pathname: string, origin: string): RouteSeoMetadat
           {
             '@type': 'ListItem',
             position: 2,
-            name: '릴게임 백과',
+            name: '릴게임 아카이브',
             item: `${baseUrl}/#archive`,
           },
           {
@@ -158,12 +260,14 @@ export function buildRouteSeo(pathname: string, origin: string): RouteSeoMetadat
         description: game.seo.description,
         canonicalPath: `/games/${game.slug}`,
         ogType: 'article',
+        robots: 'index, follow',
         image: game.heroImage,
         imageAlt: game.imageAlt,
         keywords: game.seo.keywords,
         jsonLd: [
           organizationNode,
           websiteNode,
+          siteNavNode,
           breadcrumbNode,
           imageNode,
           articleNode,
@@ -181,12 +285,14 @@ export function buildRouteSeo(pathname: string, origin: string): RouteSeoMetadat
       description: infoMeta.description,
       canonicalPath: cleanPath,
       ogType: 'website',
+      robots: 'index, follow',
       image: HERO_MEDIA.image,
       imageAlt: HERO_MEDIA.alt,
-      keywords: ['REEL ARCHIVE', infoMeta.name, '릴게임 백과'],
+      keywords: ['REEL ARCHIVE', infoMeta.name, '릴게임 아카이브'],
       jsonLd: [
         organizationNode,
         websiteNode,
+        siteNavNode,
         {
           '@context': 'https://schema.org',
           '@type': 'WebPage',
@@ -208,57 +314,17 @@ export function buildRouteSeo(pathname: string, origin: string): RouteSeoMetadat
     };
   }
 
-  const homeUrl = `${baseUrl}/`;
+  // 404 Not Found metadata (noindex)
   return {
-    title: '릴게임 | 아케이드 변천사·대표작 8종·심볼 분석',
-    description:
-      '릴게임의 기계적 기원부터 바다이야기·오션파라다이스·야마토·황금성 등 주요 8개 기종의 도상 해설, 카지노 슬롯과의 구조 대비, 게임산업법 등급분류 및 불법 사이트 식별 기준까지 정밀 기록한 전문 아카이브 매거진.',
-    canonicalPath: '/',
+    title: '페이지를 찾을 수 없습니다 | REEL ARCHIVE',
+    description: '요청하신 아카이브 페이지를 찾을 수 없습니다. REEL ARCHIVE 메인 또는 대표 게임 목록으로 이동하세요.',
+    canonicalPath: cleanPath,
     ogType: 'website',
+    robots: 'noindex, nofollow',
+    isNotFound: true,
     image: HERO_MEDIA.image,
     imageAlt: HERO_MEDIA.alt,
-    keywords: [
-      '릴게임',
-      '한국 릴게임',
-      '릴게임 아카이브',
-      '릴게임 역사',
-      '릴게임 기종',
-      '릴게임 규제',
-      '바다이야기',
-      '오션파라다이스',
-      '야마토',
-      '황금성',
-    ],
-    jsonLd: [
-      organizationNode,
-      websiteNode,
-      {
-        '@context': 'https://schema.org',
-        '@type': 'WebPage',
-        name: '릴게임 | 아케이드 변천사·대표작 8종·심볼 분석',
-        url: homeUrl,
-        inLanguage: 'ko-KR',
-        datePublished: EDITORIAL_META.publishedDate,
-        dateModified: EDITORIAL_META.updatedDate,
-      },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'ImageObject',
-        url: `${baseUrl}${HERO_MEDIA.image}`,
-        caption: HERO_MEDIA.caption,
-      },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: GLOBAL_FAQS.map((faq) => ({
-          '@type': 'Question',
-          name: faq.question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: faq.answer,
-          },
-        })),
-      },
-    ],
+    keywords: ['REEL ARCHIVE', '404'],
+    jsonLd: [organizationNode, websiteNode],
   };
 }
