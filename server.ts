@@ -83,11 +83,10 @@ function getBaseOrigin(req: express.Request): string {
     if (hostnameOnly.startsWith('ais-dev-')) {
       return `https://${rawHost}`;
     }
-    if (
-      hostnameOnly.startsWith('ais-pre-') ||
-      hostnameOnly === 'reelmongs.top' ||
-      hostnameOnly === 'www.reelmongs.top'
-    ) {
+    if (hostnameOnly === 'www.reelmongs.top') {
+      return 'https://www.reelmongs.top';
+    }
+    if (hostnameOnly.startsWith('ais-pre-') || hostnameOnly === 'reelmongs.top') {
       return DEFAULT_CANONICAL_ORIGIN;
     }
     return `${proto}://${rawHost}`;
@@ -297,7 +296,7 @@ async function startServer() {
       .status(200)
       .set({
         'Content-Type': 'text/plain; charset=utf-8',
-        'Cache-Control': 'public, max-age=3600',
+        'Cache-Control': 'public, max-age=0, must-revalidate',
         'X-Content-Type-Options': 'nosniff',
       })
       .send(generateRobotsTxt(origin));
@@ -309,7 +308,7 @@ async function startServer() {
       .status(200)
       .set({
         'Content-Type': 'application/xml; charset=utf-8',
-        'Cache-Control': 'public, max-age=3600',
+        'Cache-Control': 'public, max-age=0, must-revalidate',
         'X-Content-Type-Options': 'nosniff',
       })
       .send(generateSitemapXml(origin));
@@ -321,7 +320,7 @@ async function startServer() {
       .status(200)
       .set({
         'Content-Type': 'application/rss+xml; charset=utf-8',
-        'Cache-Control': 'public, max-age=3600',
+        'Cache-Control': 'public, max-age=0, must-revalidate',
         'X-Content-Type-Options': 'nosniff',
       })
       .send(generateRssXml(origin));
